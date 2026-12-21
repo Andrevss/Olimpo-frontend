@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { FcCheckmark } from "react-icons/fc";
@@ -6,12 +7,16 @@ import { useCart } from '../context/CartProvider';
 
 const Approved = () => {
 
-  const { setCartItem } = useCart();
+  const { clearCart } = useCart();
+  const [searchParams] = useSearchParams();
+  const orderId = searchParams.get('orderId');
 
+  // Limpa o carrinho UMA vez ao chegar aqui (antes rodava a cada render e quebrava,
+  // porque setCartItem não era exportado pelo CartProvider).
   useEffect(() => {
-    localStorage.removeItem('cart'); 
-    setCartItem([]);
-  });
+    clearCart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className='min-h-screen flex flex-col font-grotesk'>
@@ -24,12 +29,13 @@ const Approved = () => {
                 <h1 className='text-2xl font-bold text-[#F2A541] uppercase'>Pedido Aprovado</h1>
               </div>
               <div className='md:flex md:flex-col flex flex-col items-center'>
+                {orderId && <p className='text-base text-[#1C1C1C] mb-2'>Pedido <strong>#{orderId}</strong></p>}
                 <p className='text-lg text-[#666666] mb-1'>
-                  Seu pagamento foi aprovado! Estamos preparando seu pedido. 
+                  Seu pagamento foi aprovado! Estamos preparando seu pedido.
                   <br></br>
-                  Você receberá atualizações por e-mail em breve.
+                  Você receberá a confirmação por e-mail em breve.
                   </p>
-                <button className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'>Voltar para tela inicial</button>
+                <Link to='/' className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'>Voltar para tela inicial</Link>
               </div>
             </div>
         </div>

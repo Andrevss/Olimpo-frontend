@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { FaXmark } from "react-icons/fa6";
@@ -18,9 +19,10 @@ const Rejected = () => {
                 <p className='text-lg text-[#666666] mb-1 text-justify'>
                   O pagamento foi recusado. 
                   <br></br>
-                  Verifique os dados do cartão ou tente outro método de pagamento.
+                  Verifique os dados do cartão ou tente outro método de pagamento.<br></br>
+                  Seus itens continuam no carrinho.
                   </p>
-                <button className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'>Voltar para tela inicial</button>
+                <Link to='/shipping' className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'>Voltar ao carrinho</Link>
               </div>
             </div>
         </div>

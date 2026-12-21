@@ -1,10 +1,20 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { BsHourglassSplit } from "react-icons/bs";
+import { useCart } from '../context/CartProvider';
 
 
 const Pending = () => {
+  const { clearCart } = useCart();
+
+  // O pedido já existe (ex.: Pix gerado e aguardando pagamento): o carrinho pode ser limpo.
+  useEffect(() => {
+    clearCart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className='min-h-screen flex flex-col font-grotesk'>
       <Header />
@@ -19,9 +29,10 @@ const Pending = () => {
                 <p className='text-lg text-[#666666] mb-1 text-justify'>
                   Estamos aguardando a confirmação do seu pagamento. 
                   <br></br>
-                  Assim que for aprovado, seu pedido será processado!
+                  Assim que for aprovado, seu pedido será processado e você receberá um e-mail.<br></br>
+                  Se pagou com Pix, conclua o pagamento dentro do prazo indicado pelo Mercado Pago.
                   </p>
-                <button className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'>Voltar para tela inicial</button>
+                <Link to='/' className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'>Voltar para tela inicial</Link>
               </div>
             </div>
           </div>

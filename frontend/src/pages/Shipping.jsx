@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { FaTrashAlt } from "react-icons/fa";
 import { IoIosArrowDown } from "react-icons/io";
+import { createOrder } from '../services/api';
 
 const Shipping = () => {
 
@@ -108,12 +109,69 @@ const Shipping = () => {
         return mensagem;
     };
 
+    const [enviando, setEnviando] = useState(false);
+    const [erroPedido, setErroPedido] = useState('');
+    const [linkWhatsApp, setLinkWhatsApp] = useState('');
+
     const onSubmit = async (data) => {
-        const mensagem = gerarMensagemWhatsApp(data);
-        const numeroWhatsApp = "558197146120";
-        const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;
-        window.open(urlWhatsApp, '_blank');
+        if (enviando) return;
+
+        setErroPedido('');
+        setLinkWhatsApp('');
+        setEnviando(true);
+
+        const retirada = data.opcaoEntrega === 'retirada';
+
+        // Formato esperado pelo backend (CreateOrderDTO). O preço NÃO é enviado:
+        // o backend sempre usa o preço do banco.
+        const payload = {
+            nomeCompleto: (data.nome || '').trim(),
+            email: (data.email || '').trim(),
+            telefone: transformarTelefoneParaInternacional(data.telefone), // +5581999999999
+            retirada,
+            cep: retirada ? '' : (data.cep || '').replace(/\D/g, ''),
+            rua: retirada ? '' : (data.rua || '').trim(),
+            numero: retirada ? '' : String(data.numero || '').trim(),
+            bairro: retirada ? '' : (data.bairro || '').trim(),
+            cidade: retirada ? '' : (data.cidade || '').trim(),
+            estado: retirada ? '' : (data.estado || '').trim().toUpperCase(),
+            complemento: retirada ? '' : (data.complemento || '').trim(),
+            items: cartItems.map((item) => ({
+                productId: item.id,
+                size: item.tamanho,
+                quantity: item.quantidade,
+            })),
+        };
+
+        try {
+            const pedido = await createOrder(payload);
+
+            if (!pedido?.paymentUrl) {
+                throw new Error('O link de pagamento não foi gerado. Tente novamente.');
+            }
+
+            // Vai para o Checkout Pro do Mercado Pago. Na volta, o MP redireciona
+            // para /approved, /pending ou /rejected (back_urls do backend).
+            window.location.href = pedido.paymentUrl;
+        } catch (err) {
+            console.error('Erro ao criar pedido:', err);
+            setErroPedido(err.message || 'Não foi possível finalizar o pedido.');
+            // Plano B: o cliente ainda pode fechar a compra pelo WhatsApp.
+            setLinkWhatsApp(`https://wa.me/558197146120?text=${encodeURIComponent(gerarMensagemWhatsApp(data))}`);
+            setEnviando(false);
+        }
     };
+
+    const avisoErroPedido = erroPedido && (
+        <div className='mt-3 text-sm text-[#b91c1c] bg-red-50 border border-red-200 rounded-sm p-2'>
+            <p className='font-semibold'>{erroPedido}</p>
+            {linkWhatsApp && (
+                <a href={linkWhatsApp} target='_blank' rel='noopener noreferrer' className='underline text-[#1C1C1C]'>
+                    Prefere finalizar pelo WhatsApp?
+                </a>
+            )}
+        </div>
+    );
 
 
     const [isEditing, setIsEditing] = useState(true)
@@ -471,12 +529,12 @@ const Shipping = () => {
                                                     <span>R$ {totalGeral.toFixed(2)}</span>
                                                 </div>
                                                 <button
-                                                    onClick={handleSubmit((data) => {
-                                                        onSubmit(data);
-
-                                                    })}
-                                                    className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'
-                                                >Finalizar Pedido</button>
+                                                    type='button'
+                                                    disabled={enviando}
+                                                    onClick={handleSubmit(onSubmit)}
+                                                    className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541] disabled:opacity-60 disabled:cursor-wait'
+                                                >{enviando ? 'Gerando pagamento...' : 'Finalizar Pedido'}</button>
+                                                {avisoErroPedido}
                                             </div>
                                         </div>
                                     </section>
@@ -608,12 +666,12 @@ const Shipping = () => {
                                                     <span>R$ {totalGeral.toFixed(2)}</span>
                                                 </div>
                                                 <button
-                                                    type='submit'
-                                                    onClick={handleSubmit((data) => {
-                                                        onSubmit(data);
-                                                    })}
-                                                    className='px-5 py-[6px] mt-3 rounded-sm font-extrabold hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'
-                                                >Finalizar Pedido</button>
+                                                    type='button'
+                                                    disabled={enviando}
+                                                    onClick={handleSubmit(onSubmit)}
+                                                    className='px-5 py-[6px] mt-3 rounded-sm font-extrabold hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541] disabled:opacity-60 disabled:cursor-wait'
+                                                >{enviando ? 'Gerando pagamento...' : 'Finalizar Pedido'}</button>
+                                                {avisoErroPedido}
                                             </div>
                                         </div>
                                     </section>

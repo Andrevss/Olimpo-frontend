@@ -1,136 +1,55 @@
-// hooks/useProdutos.js
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { getProducts } from '../services/api';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+/**
+ * Busca o estoque real no backend e devolve, para cada produto (por id),
+ * os tamanhos que ainda têm unidades disponíveis.
+ *
+ *   estoque = { 2: ['M', 'G'], 3: ['P', 'M', 'G'] }
+ *
+ * Enquanto carrega ou se a API falhar, `estoque` fica null e as telas usam
+ * o `tamanhosDisponiveis` fixo de data/products.js como fallback.
+ */
+export const useEstoque = () => {
+    const [estoque, setEstoque] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-// Hook para buscar todos os produtos
-export const useProdutos = () => {
-  const [produtos, setProdutos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+    useEffect(() => {
+        let ativo = true;
 
-  useEffect(() => {
-    const fetchProdutos = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const response = await fetch(`${BACKEND_URL}/api/produtos`);
-        
-        if (!response.ok) {
-          throw new Error(`Erro ${response.status}: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success && data.produtos) {
-          setProdutos(data.produtos);
-        } else {
-          throw new Error('Formato de resposta inválido');
-        }
-        
-      } catch (err) {
-        console.error('Erro ao buscar produtos:', err);
-        setError(err.message);
-        setProdutos([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+        getProducts()
+            .then((produtos) => {
+                if (!ativo || !Array.isArray(produtos)) return;
 
-    fetchProdutos();
-  }, []);
+                const mapa = {};
+                produtos.forEach((p) => {
+                    const variants = Array.isArray(p.variants) ? p.variants : [];
+                    mapa[p.id] = variants.length > 0
+                        ? variants.filter((v) => v.availableStock > 0).map((v) => v.size.toUpperCase())
+                        : (p.availableStock > 0 ? ['UNICO'] : []);
+                });
+                setEstoque(mapa);
+            })
+            .catch((err) => {
+                console.error('Erro ao buscar estoque:', err);
+                if (ativo) setError(err.message);
+            })
+            .finally(() => {
+                if (ativo) setLoading(false);
+            });
 
-  const refetch = async () => {
-    const fetchProdutos = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const response = await fetch(`${BACKEND_URL}/api/produtos`);
-        const data = await response.json();
-        
-        if (data.success && data.produtos) {
-          setProdutos(data.produtos);
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    await fetchProdutos();
-  };
+        return () => { ativo = false; };
+    }, []);
 
-  return { produtos, loading, error, refetch };
+    return { estoque, loading, error };
 };
 
-// Hook para buscar produto específico por slug
-export const useProduto = (slug) => {
-  const [produto, setProduto] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    if (!slug) {
-      setLoading(false);
-      return;
-    }
-
-    const fetchProduto = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const response = await fetch(`${BACKEND_URL}/api/produtos/${slug}`);
-        
-        if (!response.ok) {
-          if (response.status === 404) {
-            throw new Error('Produto não encontrado');
-          }
-          throw new Error(`Erro ${response.status}: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success && data.produto) {
-          setProduto(data.produto);
-        } else {
-          throw new Error('Produto não encontrado');
-        }
-        
-      } catch (err) {
-        console.error('Erro ao buscar produto:', err);
-        setError(err.message);
-        setProduto(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProduto();
-  }, [slug]);
-
-  const refetch = async () => {
-    if (!slug) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      
-      const response = await fetch(`${BACKEND_URL}/api/produtos/${slug}`);
-      const data = await response.json();
-      
-      if (data.success && data.produto) {
-        setProduto(data.produto);
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return { produto, loading, error, refetch };
+/**
+ * Junta o produto local (imagens, textos) com o estoque vindo do backend.
+ * Produto que não existe no backend é tratado como indisponível.
+ */
+export const comEstoque = (produto, estoque) => {
+    if (!produto || !estoque) return produto;
+    return { ...produto, tamanhosDisponiveis: estoque[produto.id] ?? [] };
 };

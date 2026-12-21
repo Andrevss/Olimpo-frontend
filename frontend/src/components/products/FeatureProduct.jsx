@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartProvider';
 import { useNavigate } from 'react-router-dom';
 import { getProdutosPorIds, secoesProdutos } from '../../data/products'; // Novo arquivo para últimos lançamentos
 import { IoIosArrowDown } from "react-icons/io";
+import { useEstoque, comEstoque } from '../../hooks/useProducts';
 
 
 const TamanhosDisponiveis = ['P', 'M', 'G', 'GG'];
@@ -15,6 +16,8 @@ const FeatureProduct = () => {
 
     const { addToCart } = useCart();
     const navigate = useNavigate();
+    const { estoque } = useEstoque(); // estoque real do backend (null enquanto carrega)
+    const comEstoqueReal = (lista) => lista.map((p) => comEstoque(p, estoque));
 
     const isTamanhoDisponivel = (produto, tamanho) => {
         if (!produto.tamanhosDisponiveis) return true;
@@ -147,12 +150,12 @@ const FeatureProduct = () => {
         <>
             <main className='w-[95%] flex flex-wrap justify-center gap-4 sm:gap-6 md:gap-8 mx-auto'>
                 {/* Seção para ser usada quando tivermos uma variedade maior de produtos */}
-                {renderSecaoProdutos(getProdutosPorIds(secoesProdutos.ultimosLancamentos), "Coleção de fim de ano")}
+                {renderSecaoProdutos(comEstoqueReal(getProdutosPorIds(secoesProdutos.ultimosLancamentos)), "Coleção de fim de ano")}
 
                 <div className='w-full h-8'></div>
 
                 {/* Seção Nossos Produtos */}
-                {renderSecaoProdutos(getProdutosPorIds(secoesProdutos.nossosProdutos), "Nossos Produtos")}
+                {renderSecaoProdutos(comEstoqueReal(getProdutosPorIds(secoesProdutos.nossosProdutos)), "Nossos Produtos")}
 
                 
             </main>

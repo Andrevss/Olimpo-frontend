@@ -65,12 +65,16 @@ cd Olimpo
 npm install
 ```
 
-3. Execute o projeto
+3. Configure a URL do backend: copie `frontend/.env.example` para `frontend/.env`
+   e ajuste `REACT_APP_BACKEND_URL`. Na Vercel, crie a mesma variável em
+   *Settings > Environment Variables* e faça um novo deploy.
+
+4. Execute o projeto
 ```bash
 npm start
 ```
 
-4. Abra [http://localhost:3000] no navegador
+5. Abra [http://localhost:3000] no navegador
 
 ## Funcionalidades Principais
 
@@ -86,10 +90,12 @@ npm start
 - Páginas individuais de produto
 - Design responsivo
 
-### Integração WhatsApp
-- Formatação automática de pedidos
-- Envio direto para WhatsApp Business
-- Dados completos do cliente e produtos
+### Checkout com Mercado Pago
+- O carrinho cria o pedido na API (`POST /api/orders`), que reserva o estoque
+- O cliente é redirecionado para o Checkout Pro do Mercado Pago
+- Na volta, as páginas `/approved`, `/pending` e `/rejected` mostram o resultado
+- O estoque por tamanho vem da API (`GET /api/products`); se a API falhar, usa o fixo de `data/products.js`
+- Se a criação do pedido falhar, o cliente vê o erro e um link para finalizar pelo WhatsApp
 
 ## Deploy
 

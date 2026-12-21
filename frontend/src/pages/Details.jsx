@@ -1,17 +1,20 @@
 import React, { useState } from 'react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { getProdutoPorSlug } from '../data/products';
 import { useCart } from '../context/CartProvider';
+import { useEstoque, comEstoque } from '../hooks/useProducts';
 
 const TamanhosDisponiveis = ['P', 'M', 'G', 'GG'];
 
 const Details = () => {
     const { slug } = useParams();
-    const produto = getProdutoPorSlug(slug);
+    const { estoque } = useEstoque();
+    const produto = comEstoque(getProdutoPorSlug(slug), estoque);
     const [imagemAtual, setImagemAtual] = useState(produto?.imagemFrente);
     const [tamanhoSelecionado, setTamanhoSelecionado] = useState('');
+    const [adicionado, setAdicionado] = useState(false);
     const { addToCart } = useCart();
     
     // Se o produto não foi encontrado, retorna o componente de erro
@@ -52,6 +55,8 @@ const Details = () => {
             return;
         }
         addToCart(produto, tamanhoSelecionado);
+        setAdicionado(true);
+        setTimeout(() => setAdicionado(false), 2500);
     };
 
     const handleSelecionarTamanho = (tamanho) => {
@@ -146,6 +151,11 @@ const Details = () => {
                             >
                                 {todosTamanhosIndisponiveis() ? 'PRODUTO INDISPONÍVEL' : 'COMPRAR'}
                             </button>
+                            {adicionado && (
+                                <p className='text-sm text-green-700 font-semibold -mt-2'>
+                                    Adicionado ao carrinho! <Link to='/shipping' className='underline'>Ver carrinho</Link>
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
