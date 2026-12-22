@@ -5,8 +5,6 @@ import { MdEmail } from "react-icons/md";
 import { FaCcMastercard } from "react-icons/fa";
 import { FaCcVisa } from "react-icons/fa";
 import { FaPix } from "react-icons/fa6";
-import { FaWhatsapp } from "react-icons/fa";
-
 
 const Footer = () => {
 
