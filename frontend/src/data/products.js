@@ -11,12 +11,12 @@ const produtos = [
     id: 1,
     slug: 'regata-hellcife',
     nome: 'Regata Hellcife',
-    preco: 'R$ 85,00',
+    preco: 'R$ 89,99',
     imagemFrente: img1Front,
     imagemCostas: img1Back,
     descricao: 'Regata "Hellcife" com estampa frontal de tubarão, inspirada no calor e na cultura de Recife',
     descDetalhada: 'Esta regata carrega referências regionais marcantes da cidade do Recife. O nome "Hellcife" faz alusão ao calor característico da região, enquanto a estampa frontal traz o tubarão, símbolo emblemático das praias recifenses. Um item que une estilo, identidade e cultura local em uma peça única de streetwear.',
-    tamanhosDisponiveis: []
+    tamanhosDisponiveis: ['P', 'M', 'G', 'GG', 'XG']
   },
   {
     id: 2,
@@ -27,7 +27,7 @@ const produtos = [
     imagemCostas: panteraBack,
     descricao: 'Camisa Oversized “Pantera Negra”, símbolo de força, identidade e resistência, relançada com uma nova abordagem visual.',
     descDetalhada: 'A Pantera Negra retorna em uma versão ainda mais original e carregada de significado. Mais do que estética, essa camisa carrega a ideia de que moda também é resistência e uma forma de expressão, afirmação e orgulho. Pensada para quem entende que vestir é comunicar, a Oversized Pantera Negra traduz atitude, identidade e presença em cada detalhe.',
-    tamanhosDisponiveis: ['M', 'G']
+    tamanhosDisponiveis: []
   },
   {
     id: 3,
@@ -38,7 +38,7 @@ const produtos = [
     imagemCostas: r10Back,
     descricao: 'Camisa Oversized “Ronaldinho Gaúcho”, celebrando a arte e a conexão da OLIMPO com o esporte e a cultura de rua.',
     descDetalhada: 'Inspirada na genialidade de Ronaldinho Gaúcho, esta camisa representa a liberdade criativa, o improviso e a alegria que o esporte carrega. Sem seguir uma referência específica, a peça nasce do encontro entre futebol, rua e estilo urbano, traduzindo a essência de um dos maiores ícones do esporte mundial em uma peça de moda autêntica e cheia de personalidade.',
-    tamanhosDisponiveis: ['P', 'M', 'G']
+    tamanhosDisponiveis: []
   },
 ];
 

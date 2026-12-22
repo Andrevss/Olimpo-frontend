@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getProducts } from '../services/api';
 
-/**
- * Busca o estoque real no backend e devolve, para cada produto (por id),
- * os tamanhos que ainda têm unidades disponíveis.
- *
- *   estoque = { 2: ['M', 'G'], 3: ['P', 'M', 'G'] }
- *
- * Enquanto carrega ou se a API falhar, `estoque` fica null e as telas usam
- * o `tamanhosDisponiveis` fixo de data/products.js como fallback.
- */
 export const useEstoque = () => {
     const [estoque, setEstoque] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -25,9 +16,12 @@ export const useEstoque = () => {
                 const mapa = {};
                 produtos.forEach((p) => {
                     const variants = Array.isArray(p.variants) ? p.variants : [];
-                    mapa[p.id] = variants.length > 0
-                        ? variants.filter((v) => v.availableStock > 0).map((v) => v.size.toUpperCase())
-                        : (p.availableStock > 0 ? ['UNICO'] : []);
+                    mapa[p.id] = {
+                        tamanhos: variants.length > 0
+                            ? variants.filter((v) => v.availableStock > 0).map((v) => v.size.toUpperCase())
+                            : (p.availableStock > 0 ? ['UNICO'] : []),
+                        preco: Number(p.price),
+                    };
                 });
                 setEstoque(mapa);
             })
@@ -45,11 +39,25 @@ export const useEstoque = () => {
     return { estoque, loading, error };
 };
 
+// 89.9 -> "R$ 89,90" (mesmo formato de data/products.js, que o carrinho sabe somar)
+const formatarPreco = (valor) => `R$ ${valor.toFixed(2).replace('.', ',')}`;
+
 /**
- * Junta o produto local (imagens, textos) com o estoque vindo do backend.
+ * Junta o produto local (imagens, textos) com o estoque e o preço vindos do backend.
+ * O preço do banco é o que o Mercado Pago cobra, então é ele que deve aparecer no site.
  * Produto que não existe no backend é tratado como indisponível.
  */
 export const comEstoque = (produto, estoque) => {
     if (!produto || !estoque) return produto;
-    return { ...produto, tamanhosDisponiveis: estoque[produto.id] ?? [] };
+
+    const dadosBanco = estoque[produto.id];
+    if (!dadosBanco) return { ...produto, tamanhosDisponiveis: [] };
+
+    return {
+        ...produto,
+        tamanhosDisponiveis: dadosBanco.tamanhos,
+        preco: Number.isFinite(dadosBanco.preco) && dadosBanco.preco > 0
+            ? formatarPreco(dadosBanco.preco)
+            : produto.preco,
+    };
 };
