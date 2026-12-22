@@ -34,10 +34,7 @@ const FeaturedDrop = ({ produto }) => {
                 </div>
 
                 <div className='flex flex-col items-start md:items-center md:text-center'>
-                    <span className='text-xs font-bold uppercase tracking-[0.25em] text-[#F2A541]'>
-                        Novo drop
-                    </span>
-                    <h2 className='mt-2 text-5xl lg:text-4xl md:text-3xl font-black text-[#1C1C1C] leading-tight'>
+                    <h2 className='text-5xl lg:text-4xl md:text-3xl font-black text-[#1C1C1C] leading-tight'>
                         {produto.nome}
                     </h2>
                     <p className='mt-4 md:mt-3 text-gray-600 max-w-md md:text-sm'>
@@ -54,7 +51,7 @@ const FeaturedDrop = ({ produto }) => {
                         className={`mt-6 md:mt-5 px-10 py-3 md:w-full rounded-sm font-bold uppercase tracking-wide transition-shadow
                             ${esgotado
                                 ? 'bg-gray-300 text-gray-600'
-                                : 'bg-black text-[#F2A541] hover:shadow-lg hover:shadow-[#F2A541]/80'}`}
+                                : 'bg-black text-[#F2A541] hover:shadow-lg hover:shadow-[#F2A541]/40'}`}
                     >
                         {esgotado ? 'Esgotado' : 'Comprar agora'}
                     </button>

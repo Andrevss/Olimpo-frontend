@@ -21,7 +21,7 @@ const Header = () => {
                     <div className='flex w-full justify-center items-center h-[40px] text-slate-500'>
                         <ul className='font-grotesk gap-6 font-semibold text-black'>
                             <li className='relative text-[#E0E0E0] items-center gap-2 text-xs'>
-                                <span>OLIMPO | Sua streetwear de Recife</span>
+                                <span>OLIMPO | Corrida hoje, vitória amanhã</span>
                             </li>
                         </ul>
                     </div>

@@ -34,8 +34,7 @@ const Footer = () => {
                     <section className='text-[#E0E0E0] font-grotesk flex-col justify-center sm:justify-start sm:mt-4'>
                         <h2 className='text-lg'>Fale Conosco</h2>
                         <div className='flex gap-4 text-[#E0E0E0] mt-2 text-xl'>
-                            <a href="https://wa.me/558197146120?text=Olá! Gostaria de mais informações sobre alguns produtos." target="_blank" rel="noopener noreferrer" className="text-[#E0E0E0] hover:text-[#F2A541]"><FaWhatsapp /></a>
-                            <a href="mailto:olimpoPE081@outlook.com?subject=Contato pelo site&body=Olá, gostaria de mais informações sobre os produtos." className="text-[#E0E0E0] hover:text-[#F2A541]"><MdEmail /></a>
+                            <a href="mailto:olimpostreetwear.081@gmail.com?subject=Contato pelo site&body=Olá, gostaria de mais informações sobre os produtos." className="text-[#E0E0E0] hover:text-[#F2A541]"><MdEmail /></a>
                         </div>
                     </section>
                 
