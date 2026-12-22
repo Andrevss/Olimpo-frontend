@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { getProducts } from '../services/api';
 
+/**
+ * Busca o estoque e o preço reais no backend e devolve, para cada produto (por id),
+ * os tamanhos que ainda têm unidades disponíveis e o preço cadastrado no banco.
+ *
+ *   estoque = { 2: { tamanhos: ['M', 'G'], preco: 99.9 } }
+ *
+ * Enquanto carrega ou se a API falhar, `estoque` fica null e as telas usam
+ * o `tamanhosDisponiveis` fixo de data/products.js como fallback.
+ */
 export const useEstoque = () => {
     const [estoque, setEstoque] = useState(null);
     const [loading, setLoading] = useState(true);

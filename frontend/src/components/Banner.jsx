@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import 'react-multi-carousel/lib/styles.css'
 
 // Importar as imagens do banner
-import banner1 from '../assets/Images/banner/1.png';
-import banner2 from '../assets/Images/banner/2.png';
-import banner3 from '../assets/Images/banner/3.png';
+import banner2 from '../assets/Images/banner/1.png';
+import banner3 from '../assets/Images/banner/2.png';
+import banner1 from '../assets/Images/banner/4.jpeg';
 
 const Banner = () => {
 

@@ -1,4 +1,4 @@
-// Importe todas as imagens
+// Importar todas as imagens
 import img1Front from '../assets/Images/products/1.png'
 import img1Back from '../assets/Images/products/1-back.png'
 import pantera from '../assets/Images/products/Pantera.png'
@@ -42,26 +42,22 @@ const produtos = [
   },
 ];
 
-// Configuração das seções - aqui você escolhe quais produtos aparecem onde
+
 export const secoesProdutos = {
-  nossosProdutos: [1, 2, 3], // IDs dos produtos que aparecem em "Nossos Produtos"
-  ultimosLancamentos: [2, 3], //IDs dos produtos que aparecem em "Últimos Lançamentos"
+  destaque: 1,               
+  nossosProdutos: [1, 2, 3],
 };
 
-// Função para buscar produtos por IDs
 export const getProdutosPorIds = (ids) => {
   return ids.map(id => produtos.find(produto => produto.id === id)).filter(Boolean);
 };
 
-// Função para buscar um produto específico por ID
 export const getProdutoPorId = (id) => {
   return produtos.find(produto => produto.id === id);
 };
 
-// Função para buscar produto por slug (útil para páginas de detalhes)
 export const getProdutoPorSlug = (slug) => {
   return produtos.find(produto => produto.slug === slug);
 };
 
-// Exportar todos os produtos também
 export default produtos;

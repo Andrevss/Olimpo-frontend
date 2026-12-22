@@ -1,34 +1,20 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import Header from '../components/Header'
-import Footer from '../components/Footer'
-import { FaXmark } from "react-icons/fa6";
+import { FaXmark } from 'react-icons/fa6'
+import PaymentResult from '../components/PaymentResult'
 
 const Rejected = () => {
+  // Aqui o carrinho NÃO é limpo: o cliente pode tentar de novo com outro meio de pagamento.
+  // Sem número do pedido: ao tentar de novo pelo carrinho, um pedido novo é criado.
   return (
-    <div className='min-h-screen flex flex-col font-grotesk'>
-      <Header />
-      <section className= 'mx-auto py-14 flex-grow'>
-        <div className='w-full flex flex-row justify-center'>
-            <div className='md:flex md:flex-col bg-white p-10'>
-              <div className='flex items-center rounded-md mb-3'>
-                <span className='mr-2 text-[26px] text-[#B91C1C] text-center justify-center'><FaXmark /></span>
-                <h1 className='text-2xl font-bold text-[#F2A541] uppercase'>Pedido Rejeitado</h1>
-              </div>
-              <div className='md:flex md:flex-col flex flex-col items-center'>
-                <p className='text-lg text-[#666666] mb-1 text-justify'>
-                  O pagamento foi recusado. 
-                  <br></br>
-                  Verifique os dados do cartão ou tente outro método de pagamento.<br></br>
-                  Seus itens continuam no carrinho.
-                  </p>
-                <Link to='/shipping' className='px-5 py-[6px] mt-3 rounded-sm hover:shadow-[#F2A541] hover:shadow-lg bg-black text-[#F2A541]'>Voltar ao carrinho</Link>
-              </div>
-            </div>
-        </div>
-      </section>
-      <Footer />
-    </div>
+    <PaymentResult
+      icon={<FaXmark className='text-xl' />}
+      label='Pagamento recusado'
+      labelClassName='text-[#B91C1C]'
+      title='Deu ruim no pagamento'
+      action={{ to: '/shipping', label: 'Voltar ao carrinho' }}
+    >
+      <p>O pagamento não foi aprovado. Confira os dados do cartão ou tente outro meio de pagamento, como o Pix.</p>
+      <p className='text-base text-[#777]'>Seus itens continuam no carrinho.</p>
+    </PaymentResult>
   )
 }
 

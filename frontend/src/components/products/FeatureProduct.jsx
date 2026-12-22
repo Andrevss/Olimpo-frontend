@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { MdOutlineShoppingCart, MdCheck } from "react-icons/md";
 import { useCart } from '../../context/CartProvider';
 import { useNavigate } from 'react-router-dom';
-import { getProdutosPorIds, secoesProdutos } from '../../data/products'; // Novo arquivo para últimos lançamentos
+import { getProdutosPorIds, secoesProdutos } from '../../data/products';
+import FeaturedDrop from './FeaturedDrop';
 import { IoIosArrowDown } from "react-icons/io";
 import { useEstoque, comEstoque } from '../../hooks/useProducts';
 
 
-const TamanhosDisponiveis = ['P', 'M', 'G', 'GG'];
+const TamanhosDisponiveis = ['P', 'M', 'G', 'GG', 'XG'];
 
 const FeatureProduct = () => {
     const [sizeOption, setSizeOption] = useState({});
@@ -64,20 +65,21 @@ const FeatureProduct = () => {
                     <div className='relative group w-full h-auto overflow-hidden'>
                         <img
                             onClick={() => navigate(`/product/${produto.slug}`)}
-                            className='w-full h-full cursor-pointer object-contain absolute transition-opacity duration-500 opacity-100 group-hover:opacity-0'
+                            className={`w-full h-full cursor-pointer object-contain absolute transition-opacity duration-500 opacity-100 group-hover:opacity-0`}
                             src={produto.imagemFrente}
                             alt={produto.nome}
                         />
 
                         <img
-                            className='w-full h-full cursor-pointer object-contain transition-opacity duration-500 opacity-0 group-hover:opacity-100'
+                            onClick={() => navigate(`/product/${produto.slug}`)}
+                            className={`w-full h-full cursor-pointer object-contain transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
                             src={produto.imagemCostas}
                             alt=''
                         />
 
                         {produtoSemEstoque && (
-                            <span className='absolute top-3 left-3 bg-gray-700/90 text-white text-[11px] sm:text-xs font-semibold px-2 py-1 rounded'>
-                                Produto indisponível
+                            <span className='absolute top-3 left-3 bg-gray-700/90 text-white text-[11px] sm:text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded'>
+                                Esgotado
                             </span>
                         )}
 
@@ -146,18 +148,19 @@ const FeatureProduct = () => {
         </>
     );
 
+    // Disponíveis primeiro, esgotados no fim (sort estável: mantém a ordem original dentro de cada grupo)
+    const disponiveisPrimeiro = (lista) =>
+        [...lista].sort((a, b) => Number(isProdutoSemEstoque(a)) - Number(isProdutoSemEstoque(b)));
+
+    const destaque = getProdutosPorIds([secoesProdutos.destaque]).map((p) => comEstoque(p, estoque))[0];
+
     return (
         <>
+            {/* Drop atual em destaque (troque o id em secoesProdutos.destaque) */}
+            <FeaturedDrop produto={destaque} />
+
             <main className='w-[95%] flex flex-wrap justify-center gap-4 sm:gap-6 md:gap-8 mx-auto'>
-                {/* Seção para ser usada quando tivermos uma variedade maior de produtos */}
-                {renderSecaoProdutos(comEstoqueReal(getProdutosPorIds(secoesProdutos.ultimosLancamentos)), "Coleção de fim de ano")}
-
-                <div className='w-full h-8'></div>
-
-                {/* Seção Nossos Produtos */}
-                {renderSecaoProdutos(comEstoqueReal(getProdutosPorIds(secoesProdutos.nossosProdutos)), "Nossos Produtos")}
-
-                
+                {renderSecaoProdutos(disponiveisPrimeiro(comEstoqueReal(getProdutosPorIds(secoesProdutos.nossosProdutos))), "Nossos Produtos")}
             </main>
 
             {showPopup && addedProduct && (
