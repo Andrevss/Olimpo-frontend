@@ -4,45 +4,52 @@ import { getProdutoPorId } from '../data/products';
 export const CartContext = createContext();
 
 const CART_STORAGE_KEY = 'cart';
-const CART_TTL_HOURS = 48;
-const CART_TTL_MS = CART_TTL_HOURS * 60 * 60 * 1000;
+// O carrinho expira 30 minutos depois da ÚLTIMA alteração (adicionar, remover, mudar quantidade).
+// Só abrir ou recarregar o site não renova o prazo.
+const CART_TTL_MINUTES = 30;
+const CART_TTL_MS = CART_TTL_MINUTES * 60 * 1000;
 
+// Lê o carrinho salvo. Retorna { items, expiresAt } ou vazio se não existir / tiver expirado.
 const getCartFromStorage = () => {
+    const vazio = { items: [], expiresAt: null };
     const savedCart = localStorage.getItem(CART_STORAGE_KEY);
 
     if (!savedCart) {
-        return [];
+        return vazio;
     }
 
     try {
         const parsed = JSON.parse(savedCart);
 
-        // Novo formato com expiração
         if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.items)) {
-            if (typeof parsed.expiresAt === 'number' && Date.now() > parsed.expiresAt) {
+            // Carrinhos salvos com a regra antiga (48h) ficam com no máximo 30 min a partir de agora
+            const expiresAt = typeof parsed.expiresAt === 'number'
+                ? Math.min(parsed.expiresAt, Date.now() + CART_TTL_MS)
+                : null;
+
+            if (expiresAt !== null && Date.now() > expiresAt) {
                 localStorage.removeItem(CART_STORAGE_KEY);
-                return [];
+                return vazio;
             }
 
-            return parsed.items;
+            return { items: parsed.items, expiresAt };
         }
 
-        // Compatibilidade com formato legado (array simples)
-        if (Array.isArray(parsed)) {
-            return parsed;
-        }
-
-        return [];
+        // Formato legado (array simples, sem prazo): descarta
+        localStorage.removeItem(CART_STORAGE_KEY);
+        return vazio;
     } catch (error) {
         localStorage.removeItem(CART_STORAGE_KEY);
-        return [];
+        return vazio;
     }
 };
 
 export const CartProvider = ({ children }) => {
 
+    const [expiresAt, setExpiresAt] = useState(() => getCartFromStorage().expiresAt);
+
     const [cartItems, setCartItem] = useState(() => {
-        const parsedCart = getCartFromStorage();
+        const parsedCart = getCartFromStorage().items;
 
         // Reconstrói os itens do carrinho com os dados completos dos produtos
         return parsedCart.map(item => {
@@ -61,6 +68,12 @@ export const CartProvider = ({ children }) => {
     });
 
     useEffect(() => {
+        if (cartItems.length === 0) {
+            localStorage.removeItem(CART_STORAGE_KEY);
+            setExpiresAt(null);
+            return;
+        }
+
         // Salva apenas id, tamanho e quantidade no localStorage
         const items = cartItems.map(item => ({
             id: item.id,
@@ -68,15 +81,35 @@ export const CartProvider = ({ children }) => {
             quantidade: item.quantidade
         }));
 
-        const now = Date.now();
-        const payload = {
-            updatedAt: now,
-            expiresAt: now + CART_TTL_MS,
+        const salvo = getCartFromStorage();
+        const mesmoConteudo = salvo.expiresAt && JSON.stringify(salvo.items) === JSON.stringify(items);
+        const novoPrazo = mesmoConteudo ? salvo.expiresAt : Date.now() + CART_TTL_MS;
+
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({
+            updatedAt: Date.now(),
+            expiresAt: novoPrazo,
             items
+        }));
+        setExpiresAt(novoPrazo);
+    }, [cartItems]);
+
+    useEffect(() => {
+        if (!expiresAt) return;
+
+        const expirarSeVenceu = () => {
+            if (Date.now() >= expiresAt) setCartItem([]);
         };
 
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(payload));
-    }, [cartItems]);
+        const timer = setTimeout(expirarSeVenceu, Math.max(0, expiresAt - Date.now()));
+        document.addEventListener('visibilitychange', expirarSeVenceu);
+        window.addEventListener('focus', expirarSeVenceu);
+
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', expirarSeVenceu);
+            window.removeEventListener('focus', expirarSeVenceu);
+        };
+    }, [expiresAt]);
 
     const addToCart = (produto, tamanho) => {
         

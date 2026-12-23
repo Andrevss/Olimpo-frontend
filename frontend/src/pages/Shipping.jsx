@@ -62,6 +62,7 @@ const Shipping = () => {
         setValue('nome', '');
         setValue('email', '');
         setValue('telefone', '');
+        setValue('quemRetira', '');
     }, [opcaoEntrega, clearErrors, setValue]);
 
     const gerarMensagemWhatsApp = (data) => {
@@ -136,6 +137,8 @@ const Shipping = () => {
             cidade: retirada ? '' : (data.cidade || '').trim(),
             estado: retirada ? '' : (data.estado || '').trim().toUpperCase(),
             complemento: retirada ? '' : (data.complemento || '').trim(),
+            quemRetira: retirada ? data.quemRetira : null, // 'cliente' ou 'entregador'
+            observacoes: (data.observacoes || '').trim() || null,
             items: cartItems.map((item) => ({
                 productId: item.id,
                 size: item.tamanho,
@@ -161,6 +164,44 @@ const Shipping = () => {
             setEnviando(false);
         }
     };
+
+    // "Quem vai retirar?" (só na retirada) e "Observações" (entrega e retirada)
+    const campoQuemRetira = (
+        <section className='flex flex-col gap-1 mb-2 w-full text-[#0D0D0D] font-grotesk'>
+            <label htmlFor='quemRetira'>Quem vai retirar? <span className='text-[#ff4848]'>*</span></label>
+            <select
+                id='quemRetira'
+                {...register('quemRetira', { required: true })}
+                defaultValue=''
+                className={`w-full px-3 py-2 rounded-md bg-white cursor-pointer ${errors.quemRetira ? 'outline outline-[1.5px] outline-[#ff4848]' : 'border border-slate-200'}`}
+            >
+                <option value='' disabled>Selecione</option>
+                <option value='cliente'>Eu mesmo</option>
+                <option value='entregador'>Vou chamar um Uber/99 Flash</option>
+            </select>
+            {errors.quemRetira && (<p className='text-[#ff4848] text-sm font-semibold'>Escolha quem vai retirar</p>)}
+            {watch('quemRetira') === 'entregador' && (
+                <p className='text-sm italic text-gray-600'>
+                    Combinaremos com você o horário em que o entregador pode buscar. A corrida é contratada e paga por você no aplicativo.
+                </p>
+            )}
+        </section>
+    );
+
+    const campoObservacoes = (
+        <section className='flex flex-col gap-1 mb-2 w-full text-[#0D0D0D] font-grotesk'>
+            <label htmlFor='observacoes'>Observações <span className='text-gray-500 text-sm'>(opcional)</span></label>
+            <textarea
+                id='observacoes'
+                {...register('observacoes', { maxLength: 300 })}
+                rows={3}
+                maxLength={300}
+                placeholder='Ex.: melhor horário para contato, ponto de referência, quem vai receber...'
+                className={`w-full px-3 py-2 rounded-md resize-none ${errors.observacoes ? 'outline outline-[1.5px] outline-[#ff4848]' : 'border border-slate-200'}`}
+            />
+            {errors.observacoes && (<p className='text-[#ff4848] text-sm font-semibold'>Máximo de 300 caracteres</p>)}
+        </section>
+    );
 
     const avisoErroPedido = erroPedido && (
         <div className='mt-3 text-sm text-[#b91c1c] bg-red-50 border border-red-200 rounded-sm p-2'>
@@ -224,6 +265,7 @@ const Shipping = () => {
 
                                                     {opcaoEntrega === 'entrega' && (
                                                         <>
+                                                            <p className="text-sm italic text-justify text-gray-600 font-grotesk mb-2">*Envio via Uber Flash. <strong>O valor da corrida não está incluído no total:</strong> após a confirmação do pagamento, entraremos em contato pelo telefone informado para combinar o envio e informar o valor do frete, que pode ser pago por Pix ou direto ao entregador. Veja nossa <Link to="/Politicas" className='italic underline'><strong>política de frete</strong></Link>.</p>
                                                             <section className='flex md:flex-col md:gap-2 w-full gap-5 text-[#0D0D0D] font-grotesk'>
                                                                 <div className='flex flex-col gap-1 mb-2 w-full'>
                                                                     <label htmlFor='name'>Nome Completo <span className='text-[#ff4848]'>*</span></label>
@@ -415,11 +457,12 @@ const Shipping = () => {
                                                                     />
                                                                 </div>
                                                             </section>
+                                                            {campoObservacoes}
                                                         </>
                                                     )}
                                                     {opcaoEntrega === 'retirada' && (
                                                         <>
-                                                            <p className="text-sm italic text-justify text-gray-600 font-grotesk mb-2">*Retirada será feita em ponto físico após confirmação do pedido. Em caso de dúvidas, consulte nossa <Link to="/Politicas" className='italic underline'><strong>política de frete</strong></Link>.</p>
+                                                            <p className="text-sm italic text-justify text-gray-600 font-grotesk mb-2">*Retirada gratuita na Estação Monte dos Guararapes (Prazeres), de segunda a sexta, das 10h às 17h. Após a confirmação do pagamento, <strong>entraremos em contato pelo telefone informado</strong> para combinar o horário. Prefere não ir buscar? Escolha abaixo que um Uber ou 99 Flash vai retirar por você. Dúvidas? Veja nossa <Link to="/Politicas" className='italic underline'><strong>política de frete</strong></Link>.</p>
                                                             <section className='flex md:flex-col md:gap-2 w-full gap-5 text-[#0D0D0D] font-grotesk'>
                                                                 <div className='flex flex-col gap-1 mb-2 w-full'>
                                                                     <label htmlFor='name'>Nome Completo <span className='text-[#ff4848]'>*</span></label>
@@ -509,6 +552,8 @@ const Shipping = () => {
                                                                 </div>
                                                             </section>
                                                             */}
+                                                            {campoQuemRetira}
+                                                            {campoObservacoes}
                                                         </>
                                                     )}
                                                 </form>
